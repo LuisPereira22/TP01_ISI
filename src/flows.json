@@ -1,0 +1,477 @@
+[
+    {
+        "id": "e68c3f64033ed7af",
+        "type": "tab",
+        "label": "STCP Route Finder",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "b799c4e8d421af47",
+        "type": "inject",
+        "z": "e68c3f64033ed7af",
+        "name": "Carregar Paragens",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 120,
+        "wires": [
+            [
+                "7193a4fd174a0308"
+            ]
+        ]
+    },
+    {
+        "id": "e349d08fd5782b22",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Format Dropdown Options",
+        "func": "if (!msg.payload || !Array.isArray(msg.payload)) {\n    node.warn(\" Payload inválido\");\n    return null;\n}\n\nnode.warn(\" Paragens recebidas: \" + msg.payload.length);\n\n// Extrai apenas os nomes das paragens\nvar options = [];\nfor (var i = 0; i < msg.payload.length; i++) {\n    if (msg.payload[i].stop_name) {\n        // Remove espaços extras\n        var stopName = msg.payload[i].stop_name.trim();\n        if (stopName !== '') {\n            options.push(stopName);\n        }\n    }\n}\n\nnode.warn(\" Opções criadas: \" + options.length);\n\n// Envia o array simples - os dropdowns vão processar automaticamente\nmsg.payload = options;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 120,
+        "wires": [
+            [
+                "77d80cef16c93ea5"
+            ]
+        ]
+    },
+    {
+        "id": "8c7c31194c22edce",
+        "type": "ui_dropdown",
+        "z": "e68c3f64033ed7af",
+        "name": "Origem",
+        "label": "Origem",
+        "tooltip": "Selecione a paragem de origem",
+        "place": "Escolha a origem...",
+        "group": "ui_group_search",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "multiple": false,
+        "options": [],
+        "payload": "",
+        "topic": "origin",
+        "topicType": "str",
+        "className": "",
+        "x": 1080,
+        "y": 80,
+        "wires": [
+            [
+                "ad7150c599a581b2",
+                "043d67a9e1d39499"
+            ]
+        ]
+    },
+    {
+        "id": "c03e90a4aeb0f31f",
+        "type": "ui_dropdown",
+        "z": "e68c3f64033ed7af",
+        "name": "Destino",
+        "label": "Destino",
+        "tooltip": "Selecione a paragem de destino",
+        "place": "Escolha o destino...",
+        "group": "ui_group_search",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "multiple": false,
+        "options": [],
+        "payload": "",
+        "topic": "destination",
+        "topicType": "str",
+        "className": "",
+        "x": 1080,
+        "y": 140,
+        "wires": [
+            [
+                "51728dc5a0d5a48b"
+            ]
+        ]
+    },
+    {
+        "id": "3a5e03da08de5e99",
+        "type": "ui_text_input",
+        "z": "e68c3f64033ed7af",
+        "name": "Hora",
+        "label": "🕐 Hora de Partida",
+        "tooltip": "Formato: HH:MM (deixe vazio para usar hora atual)",
+        "group": "ui_group_search",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "mode": "time",
+        "delay": 300,
+        "topic": "time",
+        "sendOnBlur": true,
+        "className": "",
+        "topicType": "str",
+        "x": 1070,
+        "y": 200,
+        "wires": [
+            [
+                "d2131e365c7eedec"
+            ]
+        ]
+    },
+    {
+        "id": "043d67a9e1d39499",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Store Origin",
+        "func": "flow.set('selected_origin', msg.payload);\nreturn null;",
+        "outputs": 0,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1270,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "51728dc5a0d5a48b",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Store Destination",
+        "func": "flow.set('selected_destination', msg.payload);\nreturn null;",
+        "outputs": 0,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1320,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "d2131e365c7eedec",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Store Time",
+        "func": "flow.set('selected_time', msg.payload || 'NOW');\nreturn null;",
+        "outputs": 0,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1310,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "cf5fbeb18ec50aaa",
+        "type": "ui_button",
+        "z": "e68c3f64033ed7af",
+        "name": "Procurar",
+        "group": "ui_group_search",
+        "order": 4,
+        "width": "12",
+        "height": "1",
+        "passthru": false,
+        "label": " PROCURAR VIAGENS",
+        "tooltip": "Clique para procurar viagens",
+        "color": "#FFFFFF",
+        "bgcolor": "#0094CE",
+        "className": "",
+        "icon": "search",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "search",
+        "topicType": "str",
+        "x": 940,
+        "y": 280,
+        "wires": [
+            [
+                "4df6f0d53d9b9cc6"
+            ]
+        ]
+    },
+    {
+        "id": "4df6f0d53d9b9cc6",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Search Routes",
+        "func": "// ======================================================\n//  Função para normalizar texto\n// ======================================================\nfunction normalize(text) {\n    if (!text) return \"\";\n    return text\n        .toString()\n        .normalize(\"NFD\")\n        .replace(/[\\u0300-\\u036f]/g, \"\")\n        .replace(/[�]/g, \"\")\n        .trim()\n        .toUpperCase();\n}\n\n// ======================================================\n//  Lógica principal\n// ======================================================\nvar origin = flow.get('selected_origin');\nvar destination = flow.get('selected_destination');\nvar selectedTime = flow.get('selected_time'); // 🕐 nova variável\nvar allRoutes = flow.get('all_routes');\n\nif (!allRoutes || allRoutes.length === 0) {\n    msg.payload = '<h3 style=\"color:red\"> Dados não carregados.</h3>';\n    return msg;\n}\n\n// Normaliza origem e destino\nvar originNorm = normalize(origin);\nvar destinationNorm = normalize(destination);\n\n// ======================================================\n//  Filtrar rotas\n// ======================================================\nnode.warn(\" Tipo de selectedTime: \" + typeof selectedTime);\nnode.warn(\" Valor de selectedTime: \" + JSON.stringify(selectedTime));\nvar matches = [];\n\nfor (var i = 0; i < allRoutes.length; i++) {\n    var route = allRoutes[i];\n    var routeOrigin = normalize(route.departure_stop_name);\n    var routeDest = normalize(route.arrival_stop_name);\n\n    if (routeOrigin === originNorm && routeDest === destinationNorm) {\n        if (selectedTime) {\n            var selHour, selMin;\n\n            if (typeof selectedTime === \"string\") {\n                // Ex: \"15:30\"\n                selHour = parseInt(selectedTime.substring(0, 2));\n                selMin = parseInt(selectedTime.substring(3, 5));\n            } else if (typeof selectedTime === \"object\" && selectedTime !== null) {\n                // Ex: {hour: 15, minute: 30}\n                selHour = parseInt(selectedTime.hour);\n                selMin = parseInt(selectedTime.minute);\n            } else if (typeof selectedTime === \"number\") {\n                // Ex: 43200000 ms (valor do ui_time_picker)\n                selHour = Math.floor(selectedTime / (1000 * 60 * 60));\n                selMin = Math.floor((selectedTime % (1000 * 60 * 60)) / (1000 * 60));\n            } else {\n                selHour = 0;\n                selMin = 0;\n            }\n\n            node.warn(\" Hora selecionada (convertida): \" + selHour + \":\" + selMin);\n\n            // Converter departure_time \"HH:MM:SS\" em minutos\n            var depH = parseInt(route.departure_time.substring(0, 2));\n            var depM = parseInt(route.departure_time.substring(3, 5));\n            var depTotal = depH * 60 + depM;\n\n            var selTotal = selHour * 60 + selMin;\n\n            // Só mostrar viagens que partem depois da hora escolhida\n            if (depTotal >= selTotal) {\n                matches.push(route);\n            }\n        } else {\n            matches.push(route);\n        }\n    }\n}\n\n// ======================================================\n// Resultado\n// ======================================================\nif (matches.length === 0) {\n    msg.payload = '<h3 style=\"color:orange\"> Nenhuma viagem encontrada.</h3>';\n} else {\n    node.warn(matches.length + \" viagens encontradas!\");\n    msg.payload = matches;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 280,
+        "wires": [
+            [
+                "551f423fe02feaa3",
+                "9ecbf9c02d8da9cd"
+            ]
+        ]
+    },
+    {
+        "id": "a2efc74bce9e3d2d",
+        "type": "postgresql",
+        "z": "e68c3f64033ed7af",
+        "name": "",
+        "query": "SELECT \n    trip_id,\n    route_short_name,\n    route_long_name,\n    trip_headsign,\n    departure_stop_name,\n    arrival_stop_name,\n    departure_time,\n    arrival_time,\n    travel_time_minutes,\n    service_id\nFROM route_finder\nORDER BY departure_stop_name, arrival_stop_name, departure_time;",
+        "postgreSQLConfig": "0c0f8d301d864053",
+        "split": false,
+        "rowsPerMsg": "0",
+        "outputs": 1,
+        "x": 370,
+        "y": 280,
+        "wires": [
+            [
+                "4c61f713a3d50315",
+                "d33a795e9e071bd4"
+            ]
+        ]
+    },
+    {
+        "id": "7193a4fd174a0308",
+        "type": "postgresql",
+        "z": "e68c3f64033ed7af",
+        "name": "",
+        "query": "SELECT DISTINCT\n    departure_stop_name AS stop_name\nFROM public.route_finder\nWHERE departure_stop_id IS NOT NULL \n  AND departure_stop_name <> ''\n\nUNION\n\nSELECT DISTINCT\n    arrival_stop_name AS stop_name\nFROM public.route_finder\nWHERE arrival_stop_id IS NOT NULL \n  AND arrival_stop_name <> ''\n\nORDER BY stop_name;\n",
+        "postgreSQLConfig": "0c0f8d301d864053",
+        "split": false,
+        "rowsPerMsg": "0",
+        "outputs": 1,
+        "x": 330,
+        "y": 120,
+        "wires": [
+            [
+                "e349d08fd5782b22"
+            ]
+        ]
+    },
+    {
+        "id": "77d80cef16c93ea5",
+        "type": "change",
+        "z": "e68c3f64033ed7af",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "options",
+                "pt": "msg",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 860,
+        "y": 120,
+        "wires": [
+            [
+                "8c7c31194c22edce"
+            ]
+        ]
+    },
+    {
+        "id": "774e629fbb8f24a7",
+        "type": "inject",
+        "z": "e68c3f64033ed7af",
+        "name": "Carregar Dados",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 120,
+        "y": 280,
+        "wires": [
+            [
+                "a2efc74bce9e3d2d"
+            ]
+        ]
+    },
+    {
+        "id": "d33a795e9e071bd4",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Store Routes",
+        "func": "if (!msg.payload || !Array.isArray(msg.payload)) {\n    node.warn(\"Erro ao carregar dados\");\n    return null;\n}\n\n// Armazena no flow context (acessível por todos os nodes)\nflow.set('all_routes', msg.payload);\n\nnode.warn(msg.payload.length + \" viagens carregadas em memória\");\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 280,
+        "wires": [
+            [
+                "cf5fbeb18ec50aaa"
+            ]
+        ]
+    },
+    {
+        "id": "551f423fe02feaa3",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Format Results",
+        "func": "var results = msg.payload;\n\nif (!results || results.length === 0) {\n    msg.payload = `\n        <div style=\"padding:20px; text-align:center; color:#666; font-family:Segoe UI, Arial, sans-serif;\">\n            <h3 style=\"color:#cc6600; margin-bottom:5px;\">Nenhuma viagem encontrada</h3>\n            <p>Tente outra combinação de origem e destino.</p>\n        </div>`;\n    return msg;\n}\n\n// Cabeçalho\nvar html = `\n    <div style=\"font-family:Segoe UI, Arial, sans-serif; color:#222; text-align:center;\">\n        <h2 style=\"margin-bottom:20px; border-bottom:2px solid #007ACC; padding-bottom:5px;\">\n            Viagens Encontradas <span style=\"color:#007ACC;\">(${results.length})</span>\n        </h2>\n`;\n\n// Loop pelas viagens\nfor (var i = 0; i < results.length; i++) {\n    var route = results[i];\n\n    var depTime = (route.departure_time || \"\").substring(0, 5) || \"N/D\";\n    var arrTime = (route.arrival_time || \"\").substring(0, 5) || \"N/D\";\n    var duration = route.travel_time_minutes || \"—\";\n    var origem = route.departure_stop_name || \"Origem desconhecida\";\n    var destino = route.arrival_stop_name || \"Destino desconhecido\";\n    var linha = route.route_short_name || \"—\";\n    var headsign = route.trip_headsign || \"\";\n\n    html += `\n        <div style=\"\n            display:inline-block;\n            text-align:left;\n            border:1px solid #e0e0e0;\n            border-radius:10px;\n            padding:15px 20px;\n            margin-bottom:20px;\n            background-color:#f9f9f9;\n            box-shadow:0 1px 3px rgba(0,0,0,0.08);\n            width:300px;\n        \">\n            <h3 style=\"margin:0 0 10px 0; font-size:18px; color:#007ACC; font-weight:600;\">\n                Linha ${linha}${headsign ? \" — \" + headsign : \"\"}\n            </h3>\n            \n            <div style=\"margin-bottom:10px; font-size:15px;\">\n                <strong>Origem:</strong> ${origem}<br>\n                <strong>Destino:</strong> ${destino}\n            </div>\n\n            <div style=\"margin-bottom:10px; font-size:15px;\">\n                <strong>Partida:</strong> <span style=\"color:#007ACC;\">${depTime}</span> &nbsp;|&nbsp;\n                <strong>Chegada:</strong> <span style=\"color:#007ACC;\">${arrTime}</span>\n            </div>\n\n            <div style=\"margin-bottom:10px; font-size:14px; color:#555;\">\n                <strong>Duração:</strong> ${duration} min\n            </div>\n\n            <hr style=\"border:none; border-top:1px solid #ddd; margin:10px 0;\">\n        </div>\n    `;\n}\n\nhtml += `</div>`;\nmsg.payload = html;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1380,
+        "y": 280,
+        "wires": [
+            [
+                "27416e60147c2eba"
+            ]
+        ]
+    },
+    {
+        "id": "4c61f713a3d50315",
+        "type": "debug",
+        "z": "e68c3f64033ed7af",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "9ecbf9c02d8da9cd",
+        "type": "debug",
+        "z": "e68c3f64033ed7af",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1240,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "27416e60147c2eba",
+        "type": "ui_template",
+        "z": "e68c3f64033ed7af",
+        "group": "ui_group_search",
+        "name": "Resultados",
+        "order": 4,
+        "width": "12",
+        "height": "12",
+        "format": "<div ng-bind-html=\"msg.payload\"></div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1490,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ad7150c599a581b2",
+        "type": "function",
+        "z": "e68c3f64033ed7af",
+        "name": "Filter",
+        "func": "// ==================================================\n// Filtra destinos possíveis a partir da origem escolhida\n// ==================================================\n\n// Origem escolhida no dropdown\nvar selectedOrigin = msg.payload;\nflow.set('selected_origin', selectedOrigin);\n\nnode.warn(\" Origem selecionada: \" + selectedOrigin);\n\n// Todas as rotas da BD (já guardadas no flow)\nvar allRoutes = flow.get('all_routes');\nif (!allRoutes || allRoutes.length === 0) {\n    node.warn(\" Nenhuma rota carregada.\");\n    return null;\n}\n\n// Normaliza texto para comparação (remove acentos, espaços, etc.)\nfunction normalize(text) {\n    if (!text) return \"\";\n    return text.toString()\n        .normalize(\"NFD\")\n        .replace(/[\\u0300-\\u036f]/g, \"\")\n        .replace(/[�]/g, \"\")\n        .trim()\n        .toUpperCase();\n}\n\nvar originNorm = normalize(selectedOrigin);\nvar destinations = [];\n\n// Percorre todas as rotas e recolhe destinos com essa origem\nfor (var i = 0; i < allRoutes.length; i++) {\n    var route = allRoutes[i];\n    if (normalize(route.departure_stop_name) === originNorm) {\n        var dest = route.arrival_stop_name.trim();\n        // Evita duplicados\n        if (destinations.indexOf(dest) === -1) {\n            destinations.push(dest);\n        }\n    }\n}\n\nnode.warn(\" Destinos encontrados: \" + destinations.length);\nnode.warn(\" Lista de destinos: \" + JSON.stringify(destinations));\n\n// Os dropdowns do Node-RED Dashboard precisam de msg.options E msg.payload\nmsg.payload = destinations;\nmsg.options = destinations;\n\nnode.warn(\" Enviando msg.payload: \" + JSON.stringify(msg.payload));\nnode.warn(\" Enviando msg.options: \" + JSON.stringify(msg.options));\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1270,
+        "y": 80,
+        "wires": [
+            [
+                "c03e90a4aeb0f31f"
+            ]
+        ]
+    },
+    {
+        "id": "ui_group_search",
+        "type": "ui_group",
+        "name": "Pesquisar Viagens",
+        "tab": "ui_tab_stcp",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "0c0f8d301d864053",
+        "type": "postgreSQLConfig",
+        "name": "POSTGRECONN",
+        "host": "localhost",
+        "hostFieldType": "str",
+        "port": 5432,
+        "portFieldType": "num",
+        "database": "postgres",
+        "databaseFieldType": "str",
+        "ssl": "false",
+        "sslFieldType": "bool",
+        "applicationName": "",
+        "applicationNameType": "str",
+        "max": 10,
+        "maxFieldType": "num",
+        "idle": 1000,
+        "idleFieldType": "num",
+        "connectionTimeout": 10000,
+        "connectionTimeoutFieldType": "num",
+        "user": "postgres",
+        "userFieldType": "str",
+        "password": "Luis.p123",
+        "passwordFieldType": "str"
+    },
+    {
+        "id": "ui_tab_stcp",
+        "type": "ui_tab",
+        "name": "STCP Route Finder",
+        "icon": "directions_bus",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "f4405f6c5b5e44bc",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6",
+            "node-red-contrib-postgresql": "0.15.4"
+        }
+    }
+]
